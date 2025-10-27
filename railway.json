@@ -1,0 +1,13 @@
+{
+  "name": "gdg-storytelling-game",
+  "version": "1.0.0",
+  "description": "A team-based storytelling game for GDG DevFest",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "dev": "python -m http.server 8000"
+  },
+  "keywords": ["storytelling", "game", "team", "gdg", "devfest"],
+  "author": "GDG DevFest",
+  "license": "MIT"
+}

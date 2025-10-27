@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDG Storytelling Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎭 GDG Storytelling Game</h1>
+            <p>Join the adventure and create amazing stories together!</p>
+        </header>
+
+        <main class="main-content">
+            <div id="landing-page" class="page active">
+                <div class="card">
+                    <h2>Welcome to the Game!</h2>
+                    <p>Enter your name to join the storytelling adventure</p>
+                    <form id="join-form">
+                        <div class="input-group">
+                            <input type="text" id="player-name" placeholder="Enter your name" required>
+                            <button type="submit" class="btn btn-primary">Join Game</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="questions-page" class="page">
+                <div class="card">
+                    <h2>Tell Us About Yourself</h2>
+                    <p>Answer these questions to help us group you with similar storytellers</p>
+                    
+                    <form id="questions-form">
+                        <div class="question">
+                            <h3>1. What's your favorite color?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="color" value="blue"> Blue</label>
+                                <label><input type="radio" name="color" value="red"> Red</label>
+                                <label><input type="radio" name="color" value="green"> Green</label>
+                                <label><input type="radio" name="color" value="purple"> Purple</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>2. Which element speaks to you?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="element" value="fire"> Fire</label>
+                                <label><input type="radio" name="element" value="water"> Water</label>
+                                <label><input type="radio" name="element" value="earth"> Earth</label>
+                                <label><input type="radio" name="element" value="air"> Air</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>3. What's your favorite time of day?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="time" value="morning"> Morning</label>
+                                <label><input type="radio" name="time" value="afternoon"> Afternoon</label>
+                                <label><input type="radio" name="time" value="evening"> Evening</label>
+                                <label><input type="radio" name="time" value="night"> Night</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>4. Where would you go on an adventure?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="place" value="forest"> Forest</label>
+                                <label><input type="radio" name="place" value="mountain"> Mountain</label>
+                                <label><input type="radio" name="place" value="ocean"> Ocean</label>
+                                <label><input type="radio" name="place" value="city"> City</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>5. What superpower would you choose?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="power" value="flight"> Flight</label>
+                                <label><input type="radio" name="power" value="invisibility"> Invisibility</label>
+                                <label><input type="radio" name="power" value="strength"> Super Strength</label>
+                                <label><input type="radio" name="power" value="telepathy"> Telepathy</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Submit Answers</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="waiting-page" class="page">
+                <div class="card">
+                    <h2>Waiting for Other Players</h2>
+                    <div class="loading-spinner"></div>
+                    <p>Other players are still answering questions...</p>
+                    <div id="player-count">Players joined: <span id="count">1</span></div>
+                </div>
+            </div>
+
+            <div id="grouping-page" class="page">
+                <div class="card">
+                    <h2>Your Team</h2>
+                    <div id="team-info">
+                        <h3 id="team-name">Loading...</h3>
+                        <div id="team-members"></div>
+                        <div id="team-answers"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="story-page" class="page">
+                <div class="card">
+                    <h2>Create Your Story</h2>
+                    <div id="story-content">
+                        <h3>Your Team's Profile</h3>
+                        <div id="story-profile"></div>
+                        
+                        <h3>Story Prompt</h3>
+                        <p>Based on your team's answers, create an amazing story!</p>
+                        
+                        <div class="story-input">
+                            <textarea id="story-text" placeholder="Write your team's story here..."></textarea>
+                            <button id="ai-suggest" class="btn btn-secondary">Get AI Suggestion</button>
+                        </div>
+                        
+                        <button id="submit-story" class="btn btn-primary">Submit Story</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="winner-page" class="page">
+                <div class="card">
+                    <h2>🏆 Game Results</h2>
+                    <div id="all-stories"></div>
+                    <div id="winner-announcement"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

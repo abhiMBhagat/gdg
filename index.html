@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDG Storytelling Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎭 GDG Storytelling Game</h1>
+            <p>Join the adventure and create amazing stories together!</p>
+        </header>
+
+        <main class="main-content">
+            <div id="landing-page" class="page active">
+                <div class="card">
+                    <h2>Welcome to the Game!</h2>
+                    <p>Enter your name to join the storytelling adventure</p>
+                    <form id="join-form">
+                        <div class="input-group">
+                            <input type="text" id="player-name" placeholder="Enter your name" required>
+                            <button type="submit" class="btn btn-primary">Join Game</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="questions-page" class="page">
+                <div class="card">
+                    <h2>Tell Us About Yourself</h2>
+                    <p>Answer these questions to help us group you with similar storytellers</p>
+                    
+                    <form id="questions-form">
+                        <div class="question">
+                            <h3>1. Which element do you connect with most?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="element" value="fire"> 🔥 Fire</label>
+                                <label><input type="radio" name="element" value="water"> 💧 Water</label>
+                                <label><input type="radio" name="element" value="air"> 🌪️ Air</label>
+                                <label><input type="radio" name="element" value="earth"> 🌍 Earth</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>2. Where would you love your next adventure to take place?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="adventure" value="ocean"> 🌊 Deep Ocean</label>
+                                <label><input type="radio" name="adventure" value="forest"> 🌲 Enchanted Forest</label>
+                                <label><input type="radio" name="adventure" value="city"> 🏙️ Bustling City</label>
+                                <label><input type="radio" name="adventure" value="space"> 🚀 Outer Space</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>3. How do you usually recharge?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="energy" value="music"> 🎵 Through Music</label>
+                                <label><input type="radio" name="energy" value="nature"> 🌿 Nature</label>
+                                <label><input type="radio" name="energy" value="friends"> 👥 Friends</label>
+                                <label><input type="radio" name="energy" value="solitude"> 🧘 Solitude</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>4. When do you feel most alive?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="time" value="morning"> 🌅 Morning</label>
+                                <label><input type="radio" name="time" value="afternoon"> ☀️ Afternoon</label>
+                                <label><input type="radio" name="time" value="evening"> 🌆 Evening</label>
+                                <label><input type="radio" name="time" value="midnight"> 🌙 Midnight</label>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <h3>5. If you could invent something to make life easier, what would it focus on?</h3>
+                            <div class="options">
+                                <label><input type="radio" name="innovation" value="communication"> 💬 Communication</label>
+                                <label><input type="radio" name="innovation" value="travel"> ✈️ Travel</label>
+                                <label><input type="radio" name="innovation" value="health"> 🏥 Health</label>
+                                <label><input type="radio" name="innovation" value="entertainment"> 🎮 Entertainment</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Submit Answers</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="waiting-page" class="page">
+                <div class="card">
+                    <h2>Waiting for Other Players</h2>
+                    <div class="loading-spinner"></div>
+                    <p>Other players are still answering questions...</p>
+                    <div id="player-count">Players joined: <span id="count">1</span></div>
+                </div>
+            </div>
+
+            <div id="grouping-page" class="page">
+                <div class="card">
+                    <h2 id="team-page-title">Your Team</h2>
+                    <div id="team-info">
+                        <h3 id="team-name">Loading...</h3>
+                        <div id="team-members"></div>
+                        <div id="team-answers"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="story-page" class="page">
+                <div class="card">
+                    <h2 id="story-page-title">Create Your Story</h2>
+                    <div id="story-content">
+                        <h3 id="story-team-profile-title">Your Team's Profile</h3>
+                        <div id="story-profile"></div>
+                        
+                        <h3>Story Prompt</h3>
+                        <p>Based on your team's answers, create an amazing story!</p>
+                        
+                        <div class="story-input">
+                            <textarea id="story-text" placeholder="Write your team's story here..."></textarea>
+                            <button id="ai-suggest" class="btn btn-secondary">Get AI Suggestion</button>
+                        </div>
+                        
+                        <button id="submit-story" class="btn btn-primary">Submit Story</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="winner-page" class="page">
+                <div class="card">
+                    <h2>🏆 Game Results</h2>
+                    <div id="all-stories"></div>
+                    <div id="winner-announcement"></div>
+                </div>
+            </div>
+
+            <div id="team-assignment-popup" class="popup-overlay">
+                <div class="popup-content">
+                    <h2>🎉 Team Assignment Complete!</h2>
+                    <div id="team-match-info">
+                        <h3 id="assigned-team-name">Team BigQuery</h3>
+                        <div id="match-percentage">Match: 85%</div>
+                        <div id="team-description">You've been matched with like-minded storytellers!</div>
+                    </div>
+                    <button id="continue-to-team" class="btn btn-primary">Continue to Team</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
