@@ -7,8 +7,24 @@ class StorytellingGame {
         this.teams = [];
         this.stories = [];
         this.gameId = this.generateGameId();
-        this.apiBaseUrl = 'http://localhost:5000/api';
+        // Resolve API base dynamically:
+        // 1. If hosting injects a runtime config, set window.API_BASE_URL to the backend origin (no /api)
+        // 2. If running locally (dev), use localhost:5001
+        // 3. Otherwise use the page origin (assumes backend is served from same host)
+        const resolvedApiHost = (window.API_BASE_URL && window.API_BASE_URL !== '')
+            ? window.API_BASE_URL.replace(/\/$/, '')
+            : ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                ? `${window.location.protocol}//${window.location.hostname}:5000`
+                : `${window.location.protocol}//${window.location.host}`);
+
+        this.resolvedApiHost = resolvedApiHost;
+        this.apiBaseUrl = `${resolvedApiHost}/api`;
         this.socket = null;
+        this.recognition = null;
+        this.isRecording = false;
+        this.transcriptText = '';
+        this.generatedImageUrl = null;
+        this.currentTeam = null;
         this.init();
     }
 
@@ -25,7 +41,10 @@ class StorytellingGame {
     initializeSocket() {
         // Try to initialize Socket.IO connection; if it fails, continue with client-side demo
         try {
-            this.socket = io('http://localhost:5000');
+            // Connect Socket.IO to the backend host deduced above.
+            // Host can be overridden at runtime by setting window.SOCKET_URL (origin, no path).
+            const socketHost = (window.SOCKET_URL && window.SOCKET_URL !== '') ? window.SOCKET_URL.replace(/\/$/, '') : this.resolvedApiHost;
+            this.socket = io(socketHost, { path: '/socket.io' });
 
             this.socket.on('connect', () => {
                 console.log('Connected to server');
@@ -78,6 +97,12 @@ class StorytellingGame {
         document.getElementById('submit-story').addEventListener('click', () => {
             this.submitStory();
         });
+
+        // Speech recording controls
+        document.getElementById('start-recording').addEventListener('click', () => this.startRecording());
+        document.getElementById('stop-recording').addEventListener('click', () => this.stopRecording());
+        document.getElementById('continue-after-image').addEventListener('click', () => this.continueAfterImage());
+        document.getElementById('skip-recording').addEventListener('click', () => this.skipRecording());
     }
 
     async joinGame() {
@@ -157,6 +182,12 @@ class StorytellingGame {
             this.currentPlayer.answers = answers;
 
             if (data.teamAssigned) {
+                // Store team info for video generation
+                this.currentTeam = {
+                    id: data.teamId || null,
+                    name: data.teamName,
+                    matchPercentage: data.matchPercentage
+                };
                 // Show team assignment popup
                 this.showTeamAssignmentPopup(data.teamName, data.matchPercentage);
             } else {
@@ -237,15 +268,227 @@ class StorytellingGame {
         // Show popup
         document.getElementById('team-assignment-popup').classList.add('active');
         
-        // Bind continue button
+        // Bind continue button - navigate to speech recording page
         document.getElementById('continue-to-team').onclick = () => {
             this.hideTeamAssignmentPopup();
-            this.showPage('grouping');
+            this.showSpeechRecordingPage();
         };
     }
 
     hideTeamAssignmentPopup() {
         document.getElementById('team-assignment-popup').classList.remove('active');
+    }
+
+    showSpeechRecordingPage() {
+        this.showPage('speech-recording');
+        this.initializeSpeechRecognition();
+    }
+
+    initializeSpeechRecognition() {
+        // Check if browser supports Web Speech API
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            this.recognition = new SpeechRecognition();
+            
+            this.recognition.continuous = true;
+            this.recognition.interimResults = true;
+            this.recognition.lang = 'en-US';
+            
+            this.recognition.onstart = () => {
+                this.isRecording = true;
+                document.getElementById('recording-status').textContent = '🎤 Recording... Speak now!';
+                document.getElementById('recording-status').classList.add('recording');
+                document.getElementById('start-recording').classList.add('recording');
+                document.getElementById('start-recording').style.display = 'none';
+                document.getElementById('stop-recording').style.display = 'block';
+            };
+            
+            this.recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                
+                this.transcriptText += finalTranscript;
+                const transcriptElement = document.getElementById('transcript-preview');
+                transcriptElement.innerHTML = `
+                    <h4>Transcript:</h4>
+                    <div class="transcript-text">
+                        ${this.transcriptText}
+                        <span style="color: #999;">${interimTranscript}</span>
+                    </div>
+                `;
+            };
+            
+            this.recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                if (event.error !== 'no-speech') {
+                    alert('Speech recognition error: ' + event.error);
+                }
+                this.stopRecording();
+            };
+            
+            this.recognition.onend = () => {
+                this.isRecording = false;
+                document.getElementById('recording-status').textContent = 'Recording stopped.';
+                document.getElementById('recording-status').classList.remove('recording');
+                document.getElementById('start-recording').classList.remove('recording');
+                document.getElementById('start-recording').style.display = 'block';
+                document.getElementById('stop-recording').style.display = 'none';
+                
+                // If we have transcript, show generate image button
+                if (this.transcriptText.trim()) {
+                    this.showGenerateImageButton();
+                }
+            };
+        } else {
+            document.getElementById('recording-status').innerHTML = '<p style="color: #ea4335;">⚠️ Your browser does not support speech recognition. Please use Chrome or Edge.</p>';
+        }
+    }
+
+    async startRecording() {
+        if (!this.recognition) {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                this.initializeSpeechRecognition();
+            } else {
+                alert('Speech recognition not available. Please use a supported browser (Chrome or Edge).');
+                return;
+            }
+        }
+        
+        try {
+            // Add pre-written starter text
+            const storyStarters = [
+                'Once upon a time, ',
+                'Long ago in a distant land, ',
+                'In a world where magic exists, ',
+                'Once upon a time, in a faraway kingdom, ',
+                'Long, long ago, '
+            ];
+            const randomStarter = storyStarters[Math.floor(Math.random() * storyStarters.length)];
+            this.transcriptText = randomStarter;
+            
+            // Display the starter text in the transcript preview
+            const transcriptElement = document.getElementById('transcript-preview');
+            transcriptElement.innerHTML = `
+                <h4>Transcript:</h4>
+                <div class="transcript-text">
+                    ${this.transcriptText}
+                </div>
+            `;
+            
+            this.recognition.start();
+        } catch (error) {
+            console.error('Error starting recording:', error);
+            if (error.name !== 'InvalidStateError') {
+                alert('Failed to start recording. Please try again.');
+            }
+        }
+    }
+
+    stopRecording() {
+        if (this.recognition && this.isRecording) {
+            this.recognition.stop();
+        }
+    }
+
+    showGenerateImageButton() {
+        const transcriptPreview = document.getElementById('transcript-preview');
+        let generateButton = transcriptPreview.querySelector('.generate-image-btn');
+        
+        if (!generateButton) {
+            generateButton = document.createElement('button');
+            generateButton.className = 'btn btn-primary generate-image-btn';
+            generateButton.textContent = 'Generate AI image';
+            generateButton.style.marginTop = '1rem';
+            generateButton.onclick = () => this.generateImage();
+            transcriptPreview.appendChild(generateButton);
+        }
+    }
+
+    async generateImage() {
+        if (!this.transcriptText.trim()) {
+            alert('Please record some speech first.');
+            return;
+        }
+        
+        document.getElementById('image-generation').style.display = 'block';
+        document.getElementById('recording-controls').style.opacity = '0.5';
+        document.getElementById('recording-controls').style.pointerEvents = 'none';
+        
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/generate-image`.trim(), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    transcript: this.transcriptText,
+                    teamName: this.currentPlayer?.teamName || 'Unknown Team',
+                    playerId: this.currentPlayer?.id
+                })
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ error: 'Failed to generate image' }));
+                throw new Error(errorData.error || 'Failed to generate image');
+            }
+            
+            const data = await response.json();
+            this.generatedImageUrl = data.imageUrl;
+            
+            // Show image
+            document.getElementById('image-generation').style.display = 'none';
+            document.getElementById('generated-image-container').style.display = 'block';
+            document.getElementById('generated-image').src = data.imageUrl;
+            document.getElementById('generated-image').alt = 'Generated story image';
+            
+            // Save image URL to player/team
+            if (this.currentTeam?.id) {
+                await this.saveImageToTeam(data.imageUrl);
+            }
+            
+        } catch (error) {
+            console.error('Error generating image:', error);
+            alert('Failed to generate image: ' + error.message);
+            document.getElementById('image-generation').style.display = 'none';
+        } finally {
+            document.getElementById('recording-controls').style.opacity = '1';
+            document.getElementById('recording-controls').style.pointerEvents = 'auto';
+        }
+    }
+
+    async saveImageToTeam(imageUrl) {
+        try {
+            await fetch(`${this.apiBaseUrl}/save-image`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    teamId: this.currentTeam?.id,
+                    imageUrl: imageUrl,
+                    transcript: this.transcriptText
+                })
+            });
+        } catch (error) {
+            console.error('Error saving image:', error);
+        }
+    }
+
+    continueAfterImage() {
+        this.showPage('grouping');
+    }
+
+    skipRecording() {
+        this.showPage('grouping');
     }
 
     handleTeamAssigned(data) {

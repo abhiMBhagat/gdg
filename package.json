@@ -4,14 +4,23 @@
   "description": "A team-based storytelling game for GDG DevFest",
   "main": "index.html",
   "scripts": {
-    "start": "python -m http.server 8000",
-    "dev": "python -m http.server 8000",
+    "start": "node server/server.js",
+    "dev": "node server/server.js",
+    "postinstall": "cd server && npm install --production",
     "build": "echo 'No build step required for static site'",
     "deploy": "echo 'Deploy to Vercel, Netlify, or Railway'"
   },
-  "keywords": ["storytelling", "game", "team", "gdg", "devfest"],
+  "keywords": [
+    "storytelling",
+    "game",
+    "team",
+    "gdg",
+    "devfest"
+  ],
   "author": "GDG DevFest",
   "license": "MIT",
-  "devDependencies": {},
-  "dependencies": {}
+  "dependencies": {
+    "@google/genai": "^1.29.0",
+    "@google/generative-ai": "^0.24.1"
+  }
 }

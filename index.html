@@ -148,10 +148,59 @@
                     <button id="continue-to-team" class="btn btn-primary">Continue to Team</button>
                 </div>
             </div>
+
+            <div id="speech-recording-page" class="page">
+                <div class="card">
+                    <h2>🎤 Record Your Story Introduction</h2>
+                    <p>Speak your story introduction, and we'll create an AI image for you!</p>
+                    
+                    <div id="recording-controls" class="recording-section">
+                        <div class="microphone-container">
+                            <button id="start-recording" class="btn btn-microphone">
+                                <span class="mic-icon">🎤</span>
+                                Start Recording
+                            </button>
+                            <button id="stop-recording" class="btn btn-secondary" style="display: none;">
+                                Stop Recording
+                            </button>
+                        </div>
+                        
+                        <div id="recording-status" class="recording-status"></div>
+                        <div id="transcript-preview" class="transcript-preview"></div>
+                        
+                        <div id="image-generation" style="display: none;">
+                            <div class="loading-spinner"></div>
+                            <p>Generating your AI image...</p>
+                        </div>
+                        
+                        <div id="generated-image-container" style="display: none;">
+                            <h3>Your AI Image</h3>
+                            <img id="generated-image" src="" alt="Generated story image">
+                            <button id="continue-after-image" class="btn btn-primary">Continue to Story</button>
+                        </div>
+                    </div>
+                    
+                    <button id="skip-recording" class="btn btn-secondary">Skip Recording</button>
+                </div>
+            </div>
         </main>
+
+        <br>
+        <br>
+        <br>
+        <footer class="site-footer">
+           <p>Game developed by <a href="https://www.linkedin.com/in/abhibhagat/" target="_blank" rel="noopener noreferrer">abhi bhagat</a></p>
+        </footer>
+
     </div>
 
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <!-- Configure runtime backend host for deployed environment (Railway) -->
+    <script>
+        // Railway backend service URL — replace if you change the service
+        window.API_BASE_URL = 'https://gdg-devfest-choice-game.up.railway.app';
+        window.SOCKET_URL = 'https://gdg-devfest-choice-game.up.railway.app';
+    </script>
     <script src="script.js"></script>
 </body>
 </html>

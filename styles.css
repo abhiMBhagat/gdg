@@ -14,9 +14,9 @@ body {
 }
 
 .container {
-    max-width: 800px;
+    max-width: 1050px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 40px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -428,6 +428,111 @@ textarea {
 
 .popup-overlay.active {
     display: flex;
+}
+
+/* Speech Recording Styles */
+.recording-section {
+    text-align: center;
+    padding: 2rem;
+}
+
+.microphone-container {
+    margin: 2rem 0;
+}
+
+.btn-microphone {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    margin: 0 auto;
+}
+
+.btn-microphone.recording {
+    background: linear-gradient(135deg, #ea4335, #fbbc04);
+    animation: pulse 1.5s infinite;
+}
+
+.mic-icon {
+    font-size: 4rem;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(234, 67, 53, 0.7);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 20px rgba(234, 67, 53, 0);
+    }
+}
+
+.recording-status {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    min-height: 50px;
+}
+
+.recording-status.recording {
+    background: #fee;
+    color: #ea4335;
+    font-weight: bold;
+}
+
+.transcript-preview {
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    min-height: 100px;
+    text-align: left;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.transcript-preview h4 {
+    margin-bottom: 0.5rem;
+    color: #1a73e8;
+}
+
+.transcript-text {
+    line-height: 1.6;
+    color: #202124;
+}
+
+#image-generation {
+    margin: 2rem 0;
+    padding: 2rem;
+}
+
+#generated-image-container {
+    margin: 2rem 0;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-radius: 12px;
+    text-align: center;
+}
+
+#generated-image-container img {
+    width: 100%;
+    max-width: 800px;
+    border-radius: 12px;
+    margin: 1rem 0;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+#generated-image-container img:hover {
+    transform: scale(1.02);
 }
 
 .popup-content {
